@@ -47,8 +47,8 @@ Conceptually, all sending courses are in a "Set." Sets can be made up of one or 
 All of the sending articulations in the above examples are Sets.
 
 ### Groups
-Sets can be combined with sending courses or other sets. 
-When a combination involves a set, it is called a "Group."
+Sets can be combined with sending courses or other Sets. 
+When a combination involves a Set, it is called a "Group."
 
 In this example of a Group, each Set is wrapped in brackets.
 
@@ -559,4 +559,4 @@ Since Groups are guaranteed to have at least two Sets, `conjunction` will always
 | `sending_name`         | String               | Name of the sending college                           |
 | `sending_articulation` | Sending Articulation | The sending articulation, either of type Set or Group |
 
-This full articulation is one element in the `articulations` array of a Receiving Course.
+This full articulation is one element in the `articulations` array of a receiving requirement.
