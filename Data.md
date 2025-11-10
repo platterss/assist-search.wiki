@@ -373,11 +373,11 @@ A sending course is just one CCC course.
     "number": "16",
     "key": "ENGR 16",
     "title": "Designing Information Devices and Systems 1",
+    "min_units": 4.0,
+    "max_units": 4.0,
     "notes": [
         "Must complete an additional university course after transfer to satisfy this requirement"
-    ],
-    "min_units": 4.0,
-    "max_units": 4.0
+    ]
 }
 ```
 
@@ -403,9 +403,9 @@ Here is a Set consisting of one sending course:
             "number": "43",
             "key": "ENGR 43",
             "title": "Electrical Circuits and Devices",
-            "notes": [],
             "min_units": 4.0,
-            "max_units": 4.0
+            "max_units": 4.0,
+            "notes": []
         }
     ],
     "notes": []
@@ -425,9 +425,9 @@ Here is a Set consisting of two sending courses:
             "number": "230",
             "key": "ENGIN 230",
             "title": "Introduction to Circuit Analysis",
-            "notes": [],
             "min_units": 4.0,
-            "max_units": 4.0
+            "max_units": 4.0,
+            "notes": []
         },
         {
             "subject": "Mathematics",
@@ -435,9 +435,9 @@ Here is a Set consisting of two sending courses:
             "number": "200",
             "key": "MATH 200",
             "title": "Introduction to Linear Algebra",
-            "notes": [],
             "min_units": 4.0,
-            "max_units": 4.0
+            "max_units": 4.0,
+            "notes": []
         }
     ],
     "notes": []
@@ -462,7 +462,9 @@ will have more than one course.
 ```
 {
     "type": "GROUP",
-    "conjunction": "OR",
+    "conjunctions": [
+        "OR"
+    ],
     "items": [
         {
             "type": "SET",
@@ -474,11 +476,11 @@ will have more than one course.
                     "number": "140",
                     "key": "COMSC 140",
                     "title": "Python Programming",
+                    "min_units": 3.0,
+                    "max_units": 3.0,
                     "notes": [
                         "Must complete an additional university course after transfer to satisfy this requirement"
-                    ],
-                    "min_units": 3.0,
-                    "max_units": 3.0
+                    ]
                 }
             ],
             "notes": []
@@ -493,9 +495,9 @@ will have more than one course.
                     "number": "240",
                     "key": "COMSC 240",
                     "title": "Advanced Python Programming",
-                    "notes": [],
                     "min_units": 3.0,
-                    "max_units": 3.0
+                    "max_units": 3.0,
+                    "notes": []
                 },
                 {
                     "subject": "Mathematics",
@@ -503,11 +505,11 @@ will have more than one course.
                     "number": "192",
                     "key": "MATH 192",
                     "title": "Analytic Geometry and Calculus I",
+                    "min_units": 5.0,
+                    "max_units": 5.0,
                     "notes": [
                         "Must complete an additional university course after transfer to satisfy this requirement"
-                    ],
-                    "min_units": 5.0,
-                    "max_units": 5.0
+                    ]
                 }
             ],
             "notes": []
@@ -517,14 +519,104 @@ will have more than one course.
 }
 ```
 
-| Key           | Type   | Description                                                                           |
-|---------------|--------|---------------------------------------------------------------------------------------|
-| `type`        | String | The type of sending articulation.                                                     |
-| `conjunction` | String | The conjunction separating each item. `AND`/`OR`                                      |
-| `items`       | Array  | Array of Sets                                                                         |
-| `notes`       | Array  | Notes at the Group level (must complete at same institution, preferred courses, etc.) |
+| Key            | Type   | Description                                                                           |
+|----------------|--------|---------------------------------------------------------------------------------------|
+| `type`         | String | The type of sending articulation.                                                     |
+| `conjunctions` | Array  | The conjunctions separating each item. `AND`/`OR`                                     |
+| `items`        | Array  | Array of Sets                                                                         |
+| `notes`        | Array  | Notes at the Group level (must complete at same institution, preferred courses, etc.) |
 
-Since Groups are guaranteed to have at least two Sets, `conjunction` will always be `AND` or `OR`.
+Please note that Groups have a `conjunctions` **array** rather than the single `conjunction` that Sets have.
+Conjunctions in sets are always either `AND` or `OR`, but conjunctions within groups can differ.
+
+For example, see the agreement between Cal Poly SLO and Palomar College for MATH, particularly
+SLO's MATH 118 AND MATH 119 series articulation:
+
+```
+{
+    "type": "GROUP",
+    "conjunctions": [
+        "AND",
+        "OR"
+    ],
+    "items": [
+        {
+            "type": "SET",
+            "conjunction": "OR",
+            "items": [
+                {
+                    "subject": "Mathematics",
+                    "prefix": "MATH",
+                    "number": "110",
+                    "key": "MATH 110",
+                    "title": "College Algebra",
+                    "min_units": 4.0,
+                    "max_units": 4.0,
+                    "notes": []
+                },
+                {
+                    "subject": "Mathematics",
+                    "prefix": "MATH",
+                    "number": "110E",
+                    "key": "MATH 110E",
+                    "title": "College Algebra Enhanced",
+                    "min_units": 4.0,
+                    "max_units": 4.0,
+                    "notes": []
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "SET",
+            "conjunction": "OR",
+            "items": [
+                {
+                    "subject": "Mathematics",
+                    "prefix": "MATH",
+                    "number": "115",
+                    "key": "MATH 115",
+                    "title": "Trigonometry",
+                    "min_units": 3.0,
+                    "max_units": 3.0,
+                    "notes": []
+                },
+                {
+                    "subject": "Mathematics",
+                    "prefix": "MATH",
+                    "number": "115E",
+                    "key": "MATH 115E",
+                    "title": "Trigonometry Enhanced",
+                    "min_units": 3.0,
+                    "max_units": 3.0,
+                    "notes": []
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "SET",
+            "conjunction": null,
+            "items": [
+                {
+                    "subject": "Mathematics",
+                    "prefix": "MATH",
+                    "number": "135",
+                    "key": "MATH 135",
+                    "title": "Precalculus Mathematics",
+                    "min_units": 5.0,
+                    "max_units": 5.0,
+                    "notes": []
+                }
+            ],
+            "notes": []
+        }
+    ],
+    "notes": []
+}
+```
+
+Each conjunction in the `conjunctions` array corresponds by index to the position between each Set in the `items` array.
 
 ## Full Articulation
 ### Sample
