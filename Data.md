@@ -143,7 +143,9 @@ Keep in mind that CCCs do not get their own folders since there wouldn't be anyt
 # Institutions
 All institutions available on ASSIST are located in the `data/institutions.json` file.
 
-## Sample
+<details>
+<summary>Sample</summary>
+
 ```
 [
     {
@@ -169,6 +171,8 @@ All institutions available on ASSIST are located in the `data/institutions.json`
 ]
 ```
 
+</details>
+
 This data is stored as an array of `Institution` objects.
 
 | Key        | Type   | Description                               |
@@ -181,7 +185,9 @@ This data is stored as an array of `Institution` objects.
 # Subjects
 The `subjects.json` file for each university stores all of the subjects for each university.
 
-## Sample
+<details>
+<summary>Sample</summary>
+
 ```
 [
     {
@@ -202,6 +208,8 @@ The `subjects.json` file for each university stores all of the subjects for each
     }
 ]
 ```
+
+</details>
 
 This data is stored as an array of `Subject` objects.
 
@@ -232,7 +240,9 @@ This data is stored as an array of `Receiving` objects, which can be one of four
 ## Basic Course
 A `BasicCourse` is the basic form of sending and receiving courses.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 ```
 {
     "subject": "Biology",
@@ -244,6 +254,8 @@ A `BasicCourse` is the basic form of sending and receiving courses.
     "max_units": 3.0
 }
 ```
+
+</details>
 
 | Key             | Type   | Description                                                     |
 |-----------------|--------|-----------------------------------------------------------------|
@@ -265,7 +277,9 @@ the rest of the keys available in the object.
 ## Course
 The `COURSE` type denotes a singular course.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 ```
 {
     "type": "COURSE",
@@ -280,6 +294,8 @@ The `COURSE` type denotes a singular course.
 }
 ```
 
+</details>
+
 The keys are the same as `BasicCourse` except with two additional fields: `type` (discussed previously) and 
 `articulations`.
 
@@ -290,6 +306,9 @@ The keys are the same as `BasicCourse` except with two additional fields: `type`
 
 ## Series
 The `SERIES` type denotes a series of courses.
+
+<details>
+<summary>Sample</summary>
 
 ```
 {
@@ -320,6 +339,8 @@ The `SERIES` type denotes a series of courses.
 }
 ```
 
+</details>
+
 | Key             | Type   | Description                                                                                |
 |-----------------|--------|--------------------------------------------------------------------------------------------|
 | `key`           | String | All course codes separated by a "+". Courses with the same prefix do not repeat the prefix |
@@ -330,7 +351,9 @@ The `SERIES` type denotes a series of courses.
 ## Miscellaneous
 The `MISCELLANEOUS` type denotes a miscellaneous requirement.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 ```
 {
     "type": "MISCELLANEOUS",
@@ -338,6 +361,8 @@ The `MISCELLANEOUS` type denotes a miscellaneous requirement.
     "articulations": []
 }
 ```
+
+</details>
 
 | Key             | Type   | Description             |
 |-----------------|--------|-------------------------|
@@ -347,7 +372,9 @@ The `MISCELLANEOUS` type denotes a miscellaneous requirement.
 ## GE
 The `GE` type denotes a general education requirement.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 ```
 {
     "type": "GE",
@@ -355,6 +382,8 @@ The `GE` type denotes a general education requirement.
     "articulations": []
 }
 ```
+
+</details>
 
 | Key             | Type   | Description                |
 |-----------------|--------|----------------------------|
@@ -365,7 +394,9 @@ The `GE` type denotes a general education requirement.
 ## Sending Course
 A sending course is just one CCC course.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 ```
 {
     "subject": "Engineering",
@@ -381,6 +412,8 @@ A sending course is just one CCC course.
 }
 ```
 
+</details>
+
 `SendingCourse` inherits from `BasicCourse` and has an extra `notes` key.
 
 | Key     | Type  | Description                                                                    |
@@ -390,7 +423,9 @@ A sending course is just one CCC course.
 ## Set Articulation
 Set articulations are Sets of singular sending courses. There can be one or multiple.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 Here is a Set consisting of one sending course:
 ```
 {
@@ -444,6 +479,8 @@ Here is a Set consisting of two sending courses:
 }
 ```
 
+</details>
+
 | Key           | Type   | Description                                                                         |
 |---------------|--------|-------------------------------------------------------------------------------------|
 | `type`        | String | The type of sending articulation.                                                   |
@@ -458,7 +495,9 @@ If there is only one course in the Set, `conjunction` will be `null`.
 Group articulations are articulations containing multiple Sets. One or more Sets contained in the Group
 will have more than one course.
 
-### Sample
+<details>
+<summary>Sample</summary>
+
 ```
 {
     "type": "GROUP",
@@ -519,6 +558,8 @@ will have more than one course.
 }
 ```
 
+</details>
+
 | Key            | Type   | Description                                                                           |
 |----------------|--------|---------------------------------------------------------------------------------------|
 | `type`         | String | The type of sending articulation.                                                     |
@@ -531,6 +572,9 @@ Conjunctions in sets are always either `AND` or `OR`, but conjunctions within gr
 
 For example, see the agreement between Cal Poly SLO and Palomar College for MATH, particularly
 SLO's MATH 118 AND MATH 119 series articulation:
+
+<details>
+<summary>The articulation in question</summary>
 
 ```
 {
@@ -616,10 +660,14 @@ SLO's MATH 118 AND MATH 119 series articulation:
 }
 ```
 
+</details>
+
 Each conjunction in the `conjunctions` array corresponds by index to the position between each Set in the `items` array.
 
 ## Full Articulation
-### Sample
+
+<details>
+<summary>Sample</summary>
 
 ```
 {
@@ -645,6 +693,8 @@ Each conjunction in the `conjunctions` array corresponds by index to the positio
     }
 }
 ```
+
+</details>
 
 | Key                    | Type                 | Description                                           |
 |------------------------|----------------------|-------------------------------------------------------|
