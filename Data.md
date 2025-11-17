@@ -17,8 +17,8 @@ The sending side is the CCC and the receiving side is the university.
 
 Whatever is on the sending side is called a "**sending course**," which may be plural. 
 
-Whatever is on the receiving side is called a "**receiving requirement**," which is always singular.
-We use the term "requirement" instead of "course" because they are not always courses.
+Whatever is on the receiving side is called a "**receiving item**," which is always singular.
+We use the term "item" instead of "course" because they are not always courses.
 
 ## Sending Courses
 Sending courses are CCC courses that articulate to university courses. 
@@ -30,21 +30,23 @@ UCLA COM SCI 33 <- De Anza CIS 21JA
 These courses can sometimes be connected with "AND" or "OR" in an articulation to university courses. 
 
 An "AND" conjunction indicates all sending courses are required to be completed to satisfy a
-receiving requirement:
+receiving item:
 
 ```
 UCLA MATH 31B <- Foothill MATH 1B *AND* MATH 1C
 ```
 
 An "OR" conjunction indicates that students are able to choose one of several sending courses
-to satisfy a receiving requirement:
+to satisfy a receiving item:
 ```
-UCB MATH 31A <- De Anza STAT C1000 *OR* STAT C1000H *OR* MATH 17
+UCLA MATH 31A <- De Anza STAT C1000 *OR* STAT C1000H *OR* MATH 17
 ```
 
 ### Sets
 Conceptually, all sending courses are in a "Set." Sets can be made up of one or more sending courses.
-All of the sending articulations in the above examples are Sets.
+Each of the examples above contain one Set each.
+
+If a Set contains multiple courses, the conjunction between each course will always be the same.
 
 ### Groups
 Sets can be combined with sending courses or other Sets. 
@@ -56,26 +58,40 @@ In this example of a Group, each Set is wrapped in brackets.
 UCLA COM SCI 32 <- De Anza [CIS 22C *OR* CIS 22CH] *AND* [CIS 22A *OR* CIS 22B *OR* CIS 22BH *OR* CIS 27 *OR* CIS 29]
 ```
 
-## Receiving Requirements
-There are four different kinds of receiving requirements: course, series, miscellaneous,
-and general education.
+For our purposes, Groups can only contain Sets. They will never contain other Groups.
+
+Unlike Sets, Groups can have differing conjunctions.
+There may be an "AND" between two Sets and "OR" between another two.
+At this point in time, the only university that does this is Cal Poly SLO.
+
+As a result, some of their articulations are extremely difficult to understand.
+
+## Receiving Items
+There are three different kinds of receiving items: course, series, and requirement.
 
 ### Course
 A receiving course is just a single university course. 
 
-UC Berkeley's MATH 51 is an example of a receiving course.
+All of the examples in [Sending Courses](#sending-courses) have a receiving course on the left side.
 
 ### Series
 A receiving series is made up of multiple university courses connected with "AND" or "OR."
 
-UC Berkeley's BIOLOGY 1A **AND** 1AL is an example of an "AND" series. Upon completion of one or more courses at a CCC,
+UC Berkeley's BIOLOGY 1A **AND** 1AL is an example of an "AND" series. 
+Upon completion of one or more courses at a CCC,
 a student will receive credit for both BIOLOGY 1A and BIOLOGY 1AL.
 
-UCLA's STATS 10 **OR** STATS 13 is an example of an "OR" series. Completion of the corresponding sending course(s) will
-grant credit for only one of them. More information can be found on the actual articulation agreement.
+UCLA's STATS 10 **OR** STATS 13 is an example of an "OR" series. 
+Completion of the corresponding sending course(s) will grant credit for only one of them. 
+More information can be found on the actual articulation agreement.
 
-### Miscellaneous
-Miscellaneous requirements are not necessarily specific university courses; rather, they are more like categories.
+### Requirement
+A receiving requirement can further be split up into two types:
+miscellaneous requirements and general education requirements.
+
+#### Miscellaneous
+Miscellaneous requirements are not necessarily specific university courses; 
+rather, they are more like categories or knowledge areas.
 
 For example, UCLA's Aerospace Engineering, B.S. agreement has two miscellaneous requirements:
 - "English composition courses"
@@ -90,7 +106,7 @@ Of A Foreign Language."
 In these cases, the admissions office will evaluate an applicant's coursework during 
 application review and will determine if the courses they took satisfy the requirement.
 
-### General Education
+#### General Education
 These are self-explanatory.
 
 UC Berkeley's General Education/Breadth agreement contains several examples:
@@ -136,7 +152,7 @@ Due to the presence of special characters, be sure to encode URLs.
 
 Each university folder contains:
 - a `subjects.json`, and
-- folders for each subject that each contain a `courses.json`
+- folders for each subject, each containing a `courses.json`
 
 Keep in mind that CCCs do not get their own folders since there wouldn't be anything to store in them.
 
@@ -235,7 +251,7 @@ Each subject folder contains a singular `courses.json` file.
 The `courses.json` file inside each subject folder contains all of that subject's courses on the university's side.
 For example, the `courses.json` in a university's `MATH` folder will store only mathematics classes.
 
-This data is stored as an array of `Receiving` objects, which can be one of four different types.
+This data is stored as an array of `ReceivingItem` objects, which can be one of three different types.
 
 ## Basic Course
 A `BasicCourse` is the basic form of sending and receiving courses.
@@ -269,7 +285,7 @@ A `BasicCourse` is the basic form of sending and receiving courses.
 
 
 # Receiving Types
-Receiving requirements can take on one of four types: `COURSE`, `SERIES`, `MISCELLANEOUS`, or `GE`.
+Receiving items can take on one of four types: `COURSE`, `SERIES`, `MISCELLANEOUS`, or `GE`.
 
 Each object always contains a key `type` where the value is one of the four types above. The type will determine
 the rest of the keys available in the object.
@@ -348,11 +364,12 @@ The `SERIES` type denotes a series of courses.
 | `courses`       | Array  | Array of `BasicCourse` objects that make up the series                                     |
 | `articulations` | Array  | Array of articulations                                                                     |
 
-## Miscellaneous
-The `MISCELLANEOUS` type denotes a miscellaneous requirement.
+## Miscellaneous/GE
+
+Both `MISCELLANEOUS` and `GE` are of the `ReceivingRequirement` type.
 
 <details>
-<summary>Sample</summary>
+<summary>Miscellaneous Sample</summary>
 
 ```
 {
@@ -364,16 +381,8 @@ The `MISCELLANEOUS` type denotes a miscellaneous requirement.
 
 </details>
 
-| Key             | Type   | Description             |
-|-----------------|--------|-------------------------|
-| `key`           | String | Name of the requirement |
-| `articulations` | Array  | Array of articulations  |
-
-## GE
-The `GE` type denotes a general education requirement.
-
 <details>
-<summary>Sample</summary>
+<summary>GE Sample</summary>
 
 ```
 {
@@ -385,10 +394,10 @@ The `GE` type denotes a general education requirement.
 
 </details>
 
-| Key             | Type   | Description                |
-|-----------------|--------|----------------------------|
-| `key`           | String | Name of the GE requirement |
-| `articulations` | Array  | Array of CCC articulations |
+| Key             | Type   | Description                             |
+|-----------------|--------|-----------------------------------------|
+| `key`           | String | Name of the requirement                 |
+| `articulations` | Array  | Array of articulations                  |
 
 # Sending Articulations
 ## Sending Course
@@ -421,7 +430,7 @@ A sending course is just one CCC course.
 | `notes` | Array | Any additional notes for the course (partial articulation, minimum grade, etc) |
 
 ## Set Articulation
-Set articulations are Sets of singular sending courses. There can be one or multiple.
+Set articulations are Sets of sending courses. There can be one or multiple.
 
 <details>
 <summary>Sample</summary>
@@ -568,7 +577,7 @@ will have more than one course.
 | `notes`        | Array  | Notes at the Group level (must complete at same institution, preferred courses, etc.) |
 
 Please note that Groups have a `conjunctions` **array** rather than the single `conjunction` that Sets have.
-Conjunctions in sets are always either `AND` or `OR`, but conjunctions within groups can differ.
+Conjunctions in Sets are always either `AND` or `OR`, but conjunctions within Groups can differ.
 
 For example, see the agreement between Cal Poly SLO and Palomar College for MATH, particularly
 SLO's MATH 118 AND MATH 119 series articulation:
@@ -701,4 +710,4 @@ Each conjunction in the `conjunctions` array corresponds by index to the positio
 | `sending_name`         | String               | Name of the sending college                           |
 | `sending_articulation` | Sending Articulation | The sending articulation, either of type Set or Group |
 
-This full articulation is one element in the `articulations` array of a receiving requirement.
+This full articulation is one element in the `articulations` array of a receiving item.
