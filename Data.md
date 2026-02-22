@@ -1,6 +1,11 @@
 # Overview
 The data can be found in the `data` folder in the root directory of the repository.
 
+To drastically reduce file sizes, this dataset uses a relational structure.
+CCC course data is not duplicated inside the university files.
+Instead, all CCC institutions and courses are stored in a central registry (`data/colleges/cc_registry.json`),
+and the university articulation files reference them using course_id and sending_id.
+
 All keys mentioned are guaranteed to appear in their respective places.
 
 # Concepts
@@ -15,56 +20,57 @@ All keys mentioned are guaranteed to appear in their respective places.
 There are two sides to an articulation: the sending side and the receiving side.
 The sending side is the CCC and the receiving side is the university.
 
-Whatever is on the sending side is called a "**sending course**," which may be plural. 
+Whatever is on the sending side is called a "**sending group**," which may be plural. 
 
 Whatever is on the receiving side is called a "**receiving item**," which is always singular.
-We use the term "item" instead of "course" because they are not always courses.
+We say "item" instead of "course" because they are not always courses (could be random requirements, GEs, etc.).
 
-## Sending Courses
-Sending courses are CCC courses that articulate to university courses. 
+## Sending Groups
+Sending groups are groups of CCC courses that articulate to university courses.
+A sending group may consist of only one member.
 
 ```
-UCLA COM SCI 33 <- De Anza CIS 21JA
+-- UCLA & De Anza --
+COM SCI 33 <- [CIS 21JA]
 ```
 
-These courses can sometimes be connected with "AND" or "OR" in an articulation to university courses. 
+Groups can sometimes be connected with "AND" or "OR" in an articulation to university courses. 
 
-An "AND" conjunction indicates all sending courses are required to be completed to satisfy a
+An "AND" conjunction indicates all specified sending groups are required to be completed to satisfy a
 receiving item:
-
 ```
-UCLA MATH 31B <- Foothill MATH 1B *AND* MATH 1C
+-- UCLA & Foothill --
+MATH 31B <- [MATH 1B] *AND* [MATH 1C]
 ```
 
-An "OR" conjunction indicates that students are able to choose one of several sending courses
+An equivalent form consisting of only one group:
+```
+-- UCLA & Foothill --
+MATH 31B <- [MATH 1B *AND* MATH 1C]
+```
+
+An "OR" conjunction indicates that students are able to choose one of several sending groups
 to satisfy a receiving item:
 ```
-UCLA MATH 31A <- De Anza STAT C1000 *OR* STAT C1000H *OR* MATH 17
+-- UC Davis & Foothill --
+MAT 021A <- [MATH 1A] *OR* [MATH 1AH *AND* MATH 1AHP]
 ```
 
-### Sets
-Conceptually, all sending courses are in a "Set." Sets can be made up of one or more sending courses.
-Each of the examples above contain one Set each.
+Multiple courses within a single group will always share the same conjunction.
 
-If a Set contains multiple courses, the conjunction between each course will always be the same.
-
-### Groups
-Sets can be combined with sending courses or other Sets. 
-When a combination involves a Set, it is called a "Group."
-
-In this example of a Group, each Set is wrapped in brackets.
+However, the combinations *between* multiple groups can have differing conjunctions.
+There may be an "AND" between two groups and an "OR" between another two. For example:
 
 ```
-UCLA COM SCI 32 <- De Anza [CIS 22C *OR* CIS 22CH] *AND* [CIS 22A *OR* CIS 22B *OR* CIS 22BH *OR* CIS 27 *OR* CIS 29]
+-- Made-up but this scenario is actually on ASSIST --
+XXX <- [POLS C1000] *AND* [POLI 2] *OR* [POLI 5]
 ```
 
-For our purposes, Groups can only contain Sets. They will never contain other Groups.
+Does this mean you can choose between [POLS C1000 and POLI 2] **OR** [POLI 5],
+or does it mean you have to take [POLS C1000] **AND** either [POLI 2 or POLI 5]?
 
-Unlike Sets, Groups can have differing conjunctions.
-There may be an "AND" between two Sets and "OR" between another two.
-At this point in time, the only university that does this is Cal Poly SLO.
-
-As a result, some of their articulations are extremely difficult to understand.
+This is likely due to a mistake when they inputted courses into ASSIST because the resulting articulation is 
+ambiguous, but we have to support it anyway.
 
 ## Receiving Items
 There are three different kinds of receiving items: course, series, and requirement.
@@ -72,7 +78,7 @@ There are three different kinds of receiving items: course, series, and requirem
 ### Course
 A receiving course is just a single university course. 
 
-All of the examples in [Sending Courses](#sending-courses) have a receiving course on the left side.
+All of the examples in [Sending Groups](#sending-groups) have a receiving course on the left side.
 
 ### Series
 A receiving series is made up of multiple university courses connected with "AND" or "OR."
@@ -124,39 +130,32 @@ Here is the general structure of the `data` folder.
 ```
 data
 ├── institutions.json
-├── California Polytechnic University, Humboldt
-│   ├── subjects.json
-│   ├── # MISC-REQS #
-│   │   └── courses.json
-│   ├── ANTH
-│   │   └── courses.json
-│   ├── ART
-│   │   └── courses.json
-│   └── other subjects...
-├── California Polytechnic University, Pomona
-│   ├── subjects.json
-│   ├── ABM
-│   │   └── courses.json
-│   ├── ACC
-│   │   └── courses.json
-│   ├── AG
-│   │   └── courses.json
-│   ├── other subjects...
-└── other universities...
+├──colleges
+│   └──cc_registry.json
+└──universities
+    ├── University of California, Berkeley
+    │   ├── Majors
+    │   │   ├── majors.json
+    │   │   └── Aerospace Engineering, B.S..json
+    │   ├── Subjects
+    │   │   ├── subjects.json
+    │   │   └── subj_AFRICAM.json
+    │   └── GEs
+    │       └── ge_categories.json
+    └── other universities...
 ```
 
-Each university has their own folder in `data` with the same name as the `name` in their institution entry. 
-For example, UC Berkeley's folder would be `data/University of California, Berkeley`.
+Each university has its own folder in `data/universities` with the same name as the `name` in its institution entry. 
+For example, UC Berkeley's folder would be `data/universities/University of California, Berkeley`.
 
 Due to the presence of special characters, be sure to encode URLs.
 
-Each university folder contains:
-- a `subjects.json`, and
-- folders for each subject, each containing a `courses.json`
+Due to Windows OS restrictions on reserved filenames (like `CON`), subject JSON files inside the
+`Subjects/` directory are prefixed with `subj_`. Thanks, California Baptist University.
 
-Keep in mind that CCCs do not get their own folders since there wouldn't be anything to store in them.
+# Institutions & CC Registry
+## Institutions
 
-# Institutions
 All institutions available on ASSIST are located in the `data/institutions.json` file.
 
 <details>
@@ -197,6 +196,40 @@ This data is stored as an array of `Institution` objects.
 | `name`     | String | Latest name available for the institution |
 | `category` | String | Any of `CCC`, `CSU`, `UC`, or `AICCU`     |
 
+## CC Registry
+Because this dataset is relational, all CCC course data is centralized in `data/colleges/cc_registry.json`.
+You must use the `sending_id` and `course_id` found in university files to look up the full details here.
+
+<details>
+<summary>Sample</summary>
+
+```
+{
+  "colleges": {
+    "113": "De Anza College",
+    "51": "Foothill College"
+  },
+  "courses": {
+    "205312": {
+      "prefix_desc": "Economics",
+      "prefix": "ECON",
+      "number": "101",
+      "title": "Principles of Economics: Macro-Economics",
+      "min_units": 3.0,
+      "max_units": 3.0,
+      "course_id": 205312,
+      "prefix_id": 1288
+    }
+  }
+}
+```
+</details>
+
+
+| Key        | Type | Description                              |
+|------------|------|------------------------------------------|
+| `colleges` | dict | Key: CCC `id`, Value: CCC `name`         |
+| `courses`  | dict | Key: `course_id`, Value: `Course` object |
 
 # Subjects
 The `subjects.json` file for each university stores all of the subjects for each university.
@@ -207,20 +240,12 @@ The `subjects.json` file for each university stores all of the subjects for each
 ```
 [
     {
-        "prefix": "# GE-REQS #",
-        "name": "General Education Requirements"
-    },
-    {
-        "prefix": "# MISC-REQS #",
-        "name": "Miscellaneous Requirements"
-    },
-    {
-        "prefix": "AFRICAM",
         "name": "African American Studies"
+        "prefix": "AFRICAM"
     },
     {
-        "prefix": "AGRS",
         "name": "Ancient Greek & Roman Studies"
+        "prefix": "AGRS"
     }
 ]
 ```
@@ -231,89 +256,68 @@ This data is stored as an array of `Subject` objects.
 
 | Key      | Type   | Description                                                         |
 |----------|--------|---------------------------------------------------------------------|
-| `prefix` | String | A shortened version of the subject that precedes each course number |
 | `name`   | String | The official name of the subject                                    |
+| `prefix` | String | A shortened version of the subject that precedes each course number |
 
-There are two "subjects" that are not actual subjects and are created by the program: `# GE-REQS #` and `# MISC-REQS #`. 
-The prefixes for these two are surrounded in hashtags to differentiate themselves from the normal subjects
-(and to put them first in the list).
 
-`# GE-REQS #` encompasses the general education requirements for the university, if any are provided.
+Each of the subjects is stored in the same folder, named by their prefix. (e.g., `subj_AFRICAM.json`).
 
-`# MISC-REQS #` encompasses miscellaneous requirements.
-
-These special subjects may not appear if they are not found in any articulation agreements.
-
-Each of the subjects is stored in folders inside the university folder, named by their prefix.
-Each subject folder contains a singular `courses.json` file.
-
-# Courses
-The `courses.json` file inside each subject folder contains all of that subject's courses on the university's side.
-For example, the `courses.json` in a university's `MATH` folder will store only mathematics classes.
-
-This data is stored as an array of `ReceivingItem` objects, which can be one of three different types.
-
-## Basic Course
-A `BasicCourse` is the basic form of sending and receiving courses.
-
+# Course
 <details>
 <summary>Sample</summary>
 
 ```
 {
-    "subject": "Biology",
-    "prefix": "BIOLOGY",
-    "number": "1A",
-    "key": "BIOLOGY 1A",
-    "title": "General Biology Lecture (Cells, Genetics, Animal Form & Function)",
+    "prefix_desc": "Economics",
+    "prefix": "ECON",
+    "number": "101",
+    "title": "Principles of Economics: Macro-Economics",
     "min_units": 3.0,
-    "max_units": 3.0
+    "max_units": 3.0,
+    "course_id": 205312,
+    "prefix_id": 1288
 }
 ```
 
 </details>
 
-| Key             | Type   | Description                                                     |
-|-----------------|--------|-----------------------------------------------------------------|
-| `subject`       | String | Subject of the course                                           |
-| `prefix`        | String | Prefix of the course                                            |
-| `number`        | String | Number of the course                                            |
-| `key`           | String | The official course code (essentially just `prefix` + `number`) |
-| `title`         | String | Official name of the course                                     |
-| `min_units`     | Number | Minimum number of units                                         |
-| `max_units`     | Number | Maximum number of units                                         |
+| Key           | Type   | Description                                             |
+|---------------|--------|---------------------------------------------------------|
+| `prefix_desc` | String | The prefix description (basically just department name) |
+| `prefix`      | String | Prefix of the course                                    |
+| `number`      | String | Course number                                           |
+| `title`       | String | Official name of the course                             |
+| `min_units`   | Number | Minimum number of units                                 |
+| `max_units`   | Number | Maximum number of units                                 |
+| `course_id`   | Number | A unique identifier for this course                     |
+| `prefix_id`   | Number | A unique identifier for the prefix                      |
 
+# Receiving Items
+Receiving items can take on one of four types: `Course`, `Series`, `Requirement`, or `GeneralEducation`.
 
-# Receiving Types
-Receiving items can take on one of four types: `COURSE`, `SERIES`, `MISCELLANEOUS`, or `GE`.
-
-Each object always contains a key `type` where the value is one of the four types above. The type will determine
-the rest of the keys available in the object.
-
-## Course
-The `COURSE` type denotes a singular course.
+## Receiving Course
+A standard receiving course on the university side.
 
 <details>
 <summary>Sample</summary>
 
 ```
 {
-    "type": "COURSE",
-    "subject": "Biology",
+    "prefix_desc": "Biology",
     "prefix": "BIOLOGY",
     "number": "1B",
-    "key": "BIOLOGY 1B",
     "title": "General Biology (Plant Form & Function, Ecology, Evolution)",
     "min_units": 4.0,
     "max_units": 4.0,
+    "course_id": 351700,
+    "prefix_id": 4895,
     "articulations": []
 }
 ```
 
 </details>
 
-The keys are the same as `BasicCourse` except with two additional fields: `type` (discussed previously) and 
-`articulations`.
+The keys are the same as `Course` except with `articulations`.
 
 | Key             | Type   | Description                                                     |
 |-----------------|--------|-----------------------------------------------------------------|
@@ -328,27 +332,31 @@ The `SERIES` type denotes a series of courses.
 
 ```
 {
-    "type": "SERIES",
-    "key": "BIOLOGY 1A + 1AL",
+    "name": "BIOLOGY 1A, BIOLOGY 1AL",
+    "notes": [],
     "conjunction": "AND",
     "courses": [
         {
-            "subject": "Biology",
+            "prefix_desc": "Biology",
             "prefix": "BIOLOGY",
             "number": "1A",
-            "key": "BIOLOGY 1A",
             "title": "General Biology Lecture (Cells, Genetics, Animal Form & Function)",
             "min_units": 3.0,
-            "max_units": 3.0
+            "max_units": 3.0,
+            "course_id": 275173,
+            "prefix_id": 4895,
+            "notes": []
         },
         {
-            "subject": "Biology",
+            "prefix_desc": "Biology",
             "prefix": "BIOLOGY",
             "number": "1AL",
-            "key": "BIOLOGY 1AL",
             "title": "General Biology Laboratory",
             "min_units": 2.0,
-            "max_units": 2.0
+            "max_units": 2.0,
+            "course_id": 326365,
+            "prefix_id": 4895,
+            "notes": []
         }
     ],
     "articulations": []
@@ -357,24 +365,21 @@ The `SERIES` type denotes a series of courses.
 
 </details>
 
-| Key             | Type   | Description                                                                                |
-|-----------------|--------|--------------------------------------------------------------------------------------------|
-| `key`           | String | All course codes separated by a "+". Courses with the same prefix do not repeat the prefix |
-| `conjunction`   | String | The conjunction separating the courses. Either `AND` or `OR`                               |
-| `courses`       | Array  | Array of `BasicCourse` objects that make up the series                                     |
-| `articulations` | Array  | Array of articulations                                                                     |
+| Key             | Type   | Description                                                  |
+|-----------------|--------|--------------------------------------------------------------|
+| `conjunction`   | String | The conjunction separating the courses. Either `AND` or `OR` |
+| `courses`       | Array  | Array of `Course` objects that make up the series            |
+| `articulations` | Array  | Array of articulations                                       |
 
-## Miscellaneous/GE
-
-Both `MISCELLANEOUS` and `GE` are of the `ReceivingRequirement` type.
+## Receiving Requirement/GE
+These objects represent broader categories or general education requirements.
 
 <details>
-<summary>Miscellaneous Sample</summary>
+<summary>Requirement Sample</summary>
 
 ```
 {
-    "type": "MISCELLANEOUS",
-    "key": "Courses that satisfy Reading & Composition A",
+    "name": "Courses that satisfy Reading & Composition A",
     "articulations": []
 }
 ```
@@ -386,328 +391,131 @@ Both `MISCELLANEOUS` and `GE` are of the `ReceivingRequirement` type.
 
 ```
 {
-    "type": "GE",
-    "key": "A&L-Arts and Literature",
+    "area_type": "University",
+    "code": "A&L",
+    "name": "A&L-Arts and Literature",
     "articulations": []
 }
 ```
 
 </details>
 
-| Key             | Type   | Description                             |
-|-----------------|--------|-----------------------------------------|
-| `key`           | String | Name of the requirement                 |
-| `articulations` | Array  | Array of articulations                  |
+| Key             | Type   | Description                                                                    |
+|-----------------|--------|--------------------------------------------------------------------------------|
+| `area_type`     | String | (GE Only) The scope of the GE requirement (university, IGETC, Cal-GETC, CSUGE) |
+| `code`          | String | (GE Only) The abbreviation or short code of the GE                             |
+| `name`          | String | The name/description of the requirement                                        |
+| `articulations` | Array  | Array of articulations                                                         |
 
 # Sending Articulations
-## Sending Course
-A sending course is just one CCC course.
+This is where the relational mapping takes place. The `articulations` array inside a receiving item
+contains `ArticulationItem` objects.
+
+## Full Articulation Item
 
 <details>
 <summary>Sample</summary>
 
 ```
 {
-    "subject": "Engineering",
-    "prefix": "ENGR",
-    "number": "16",
-    "key": "ENGR 16",
-    "title": "Designing Information Devices and Systems 1",
-    "min_units": 4.0,
-    "max_units": 4.0,
-    "notes": [
-        "Must complete an additional university course after transfer to satisfy this requirement"
-    ]
-}
-```
-
-</details>
-
-`SendingCourse` inherits from `BasicCourse` and has an extra `notes` key.
-
-| Key     | Type  | Description                                                                    |
-|---------|-------|--------------------------------------------------------------------------------|
-| `notes` | Array | Any additional notes for the course (partial articulation, minimum grade, etc) |
-
-## Set Articulation
-Set articulations are Sets of sending courses. There can be one or multiple.
-
-<details>
-<summary>Sample</summary>
-
-Here is a Set consisting of one sending course:
-```
-{
-    "type": "SET",
-    "conjunction": null,
-    "items": [
-        {
-            "subject": "Engineering",
-            "prefix": "ENGR",
-            "number": "43",
-            "key": "ENGR 43",
-            "title": "Electrical Circuits and Devices",
-            "min_units": 4.0,
-            "max_units": 4.0,
-            "notes": []
-        }
-    ],
-    "notes": []
-}
-```
-
-Here is a Set consisting of two sending courses:
-
-```
-{
-    "type": "SET",
-    "conjunction": "AND",
-    "items": [
-        {
-            "subject": "Engineering",
-            "prefix": "ENGIN",
-            "number": "230",
-            "key": "ENGIN 230",
-            "title": "Introduction to Circuit Analysis",
-            "min_units": 4.0,
-            "max_units": 4.0,
-            "notes": []
-        },
-        {
-            "subject": "Mathematics",
-            "prefix": "MATH",
-            "number": "200",
-            "key": "MATH 200",
-            "title": "Introduction to Linear Algebra",
-            "min_units": 4.0,
-            "max_units": 4.0,
-            "notes": []
-        }
-    ],
-    "notes": []
-}
-```
-
-</details>
-
-| Key           | Type   | Description                                                                         |
-|---------------|--------|-------------------------------------------------------------------------------------|
-| `type`        | String | The type of sending articulation.                                                   |
-| `conjunction` | String | The conjunction separating each item. `AND`/`OR`/`null`                             |
-| `items`       | Array  | Array of sending courses                                                            |
-| `notes`       | Array  | Notes at the Set level (must complete at same institution, preferred courses, etc.) |
-
-
-If there is only one course in the Set, `conjunction` will be `null`.
-
-## Group Articulation
-Group articulations are articulations containing multiple Sets. One or more Sets contained in the Group
-will have more than one course.
-
-<details>
-<summary>Sample</summary>
-
-```
-{
-    "type": "GROUP",
-    "conjunctions": [
-        "OR"
-    ],
-    "items": [
-        {
-            "type": "SET",
-            "conjunction": null,
-            "items": [
-                {
-                    "subject": "Computer Science",
-                    "prefix": "COMSC",
-                    "number": "140",
-                    "key": "COMSC 140",
-                    "title": "Python Programming",
-                    "min_units": 3.0,
-                    "max_units": 3.0,
-                    "notes": [
-                        "Must complete an additional university course after transfer to satisfy this requirement"
-                    ]
-                }
-            ],
-            "notes": []
-        },
-        {
-            "type": "SET",
-            "conjunction": "AND",
-            "items": [
-                {
-                    "subject": "Computer Science",
-                    "prefix": "COMSC",
-                    "number": "240",
-                    "key": "COMSC 240",
-                    "title": "Advanced Python Programming",
-                    "min_units": 3.0,
-                    "max_units": 3.0,
-                    "notes": []
-                },
-                {
-                    "subject": "Mathematics",
-                    "prefix": "MATH",
-                    "number": "192",
-                    "key": "MATH 192",
-                    "title": "Analytic Geometry and Calculus I",
-                    "min_units": 5.0,
-                    "max_units": 5.0,
-                    "notes": [
-                        "Must complete an additional university course after transfer to satisfy this requirement"
-                    ]
-                }
-            ],
-            "notes": []
-        }
-    ],
-    "notes": []
-}
-```
-
-</details>
-
-| Key            | Type   | Description                                                                           |
-|----------------|--------|---------------------------------------------------------------------------------------|
-| `type`         | String | The type of sending articulation.                                                     |
-| `conjunctions` | Array  | The conjunctions separating each item. `AND`/`OR`                                     |
-| `items`        | Array  | Array of Sets                                                                         |
-| `notes`        | Array  | Notes at the Group level (must complete at same institution, preferred courses, etc.) |
-
-Please note that Groups have a `conjunctions` **array** rather than the single `conjunction` that Sets have.
-Conjunctions in Sets are always either `AND` or `OR`, but conjunctions within Groups can differ.
-
-For example, see the agreement between Cal Poly SLO and Palomar College for MATH, particularly
-SLO's MATH 118 AND MATH 119 series articulation:
-
-<details>
-<summary>The articulation in question</summary>
-
-```
-{
-    "type": "GROUP",
-    "conjunctions": [
-        "AND",
-        "OR"
-    ],
-    "items": [
-        {
-            "type": "SET",
-            "conjunction": "OR",
-            "items": [
-                {
-                    "subject": "Mathematics",
-                    "prefix": "MATH",
-                    "number": "110",
-                    "key": "MATH 110",
-                    "title": "College Algebra",
-                    "min_units": 4.0,
-                    "max_units": 4.0,
-                    "notes": []
-                },
-                {
-                    "subject": "Mathematics",
-                    "prefix": "MATH",
-                    "number": "110E",
-                    "key": "MATH 110E",
-                    "title": "College Algebra Enhanced",
-                    "min_units": 4.0,
-                    "max_units": 4.0,
-                    "notes": []
-                }
-            ],
-            "notes": []
-        },
-        {
-            "type": "SET",
-            "conjunction": "OR",
-            "items": [
-                {
-                    "subject": "Mathematics",
-                    "prefix": "MATH",
-                    "number": "115",
-                    "key": "MATH 115",
-                    "title": "Trigonometry",
-                    "min_units": 3.0,
-                    "max_units": 3.0,
-                    "notes": []
-                },
-                {
-                    "subject": "Mathematics",
-                    "prefix": "MATH",
-                    "number": "115E",
-                    "key": "MATH 115E",
-                    "title": "Trigonometry Enhanced",
-                    "min_units": 3.0,
-                    "max_units": 3.0,
-                    "notes": []
-                }
-            ],
-            "notes": []
-        },
-        {
-            "type": "SET",
-            "conjunction": null,
-            "items": [
-                {
-                    "subject": "Mathematics",
-                    "prefix": "MATH",
-                    "number": "135",
-                    "key": "MATH 135",
-                    "title": "Precalculus Mathematics",
-                    "min_units": 5.0,
-                    "max_units": 5.0,
-                    "notes": []
-                }
-            ],
-            "notes": []
-        }
-    ],
-    "notes": []
-}
-```
-
-</details>
-
-Each conjunction in the `conjunctions` array corresponds by index to the position between each Set in the `items` array.
-
-## Full Articulation
-
-<details>
-<summary>Sample</summary>
-
-```
-{
-    "sending_name": "Chabot College",
-    "sending_articulation": {
-        "type": "SET",
-        "conjunction": null,
+    "sending_id": 110,
+    "articulation": {
+        "notes": [],
+        "conjunctions": null,
         "items": [
             {
-                "subject": "Engineering",
-                "prefix": "ENGR",
-                "number": "16",
-                "key": "ENGR 16",
-                "title": "Designing Information Devices and Systems 1",
-                "notes": [
-                    "Must complete an additional university course after transfer to satisfy this requirement"
-                ],
-                "min_units": 4.0,
-                "max_units": 4.0
+                "notes": [],
+                "conjunction": null,
+                "courses": [
+                    {
+                        "course_id": 204964,
+                        "notes": []
+                    }
+                ]
             }
-        ],
-        "notes": []
+        ]
     }
 }
 ```
 
 </details>
 
-| Key                    | Type                 | Description                                           |
-|------------------------|----------------------|-------------------------------------------------------|
-| `sending_name`         | String               | Name of the sending college                           |
-| `sending_articulation` | Sending Articulation | The sending articulation, either of type Set or Group |
 
-This full articulation is one element in the `articulations` array of a receiving item.
+| Key            | Type   | Description                                                              |
+|----------------|--------|--------------------------------------------------------------------------|
+| `sending_id`   | Number | The ID of the sending college (look up the name in `cc_registry.json`)   |
+| `articulation` | Object | The `SendingArticulation` object mapping out the required sending groups |
+
+
+## Sending Articulation
+
+<details>
+<summary>Sample</summary>
+
+```
+{
+    "notes": [],
+    "conjunctions": null,
+    "items": []
+}
+```
+
+</details>
+
+| Key            | Type  | Description                                                                        |
+|----------------|-------|------------------------------------------------------------------------------------|
+| `notes`        | Array | Notes at the articulation level                                                    |
+| `conjunctions` | Array | Conjunctions separating each group (`AND`/`OR`). `null` if there is only one group |
+| `items`        | Array | Array of sending groups (`SendingSeries` objects)                                  |
+
+## Sending Group (Sending Series)
+Inside the `items` array of a Sending Articulation are Sending Groups/Sending Series.
+A group/series contains one or more CCC courses.
+
+*Note: If a group only has one course, the `conjunction` will be `null`.*
+
+<details>
+<summary>Sample</summary>
+
+```
+{
+    "notes": [],
+    "conjunction": null,
+    "courses": [
+        {
+            "course_id": 204964,
+            "notes": []
+        }
+    ]
+}
+```
+
+</details>
+
+| Key           | Type   | Description                                                              |
+|---------------|--------|--------------------------------------------------------------------------|
+| `notes`       | Array  | Notes at the group level                                                 |
+| `conjunction` | String | The conjunction separating the courses (`AND`/`OR`). `null` if only one. |
+| `courses`     | Array  | Array of sending courses                                                 |
+
+
+## Sending Course
+A reference to the actual CCC courses. You must look up the `course_id` in the `cc_registry.json`
+file to get the prefix, number, and title.
+
+<details>
+<summary>Sample</summary>
+
+```
+{
+    "course_id": 204964,
+    "notes": []
+}
+```
+
+</details>
+
+| Key         | Type   | Description                                                 |
+|-------------|--------|-------------------------------------------------------------|
+| `course_id` | Number | The ID of the course. Requires lookup in `cc_registry.json` |
+| `notes`     | Array  | Course-specific notes                                       |
