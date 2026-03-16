@@ -428,13 +428,17 @@ contains `ArticulationItem` objects.
                 "conjunction": null,
                 "courses": [
                     {
-                        "course_id": 204964,
+                        "course_id": 267344,
                         "notes": []
                     }
                 ]
             }
         ]
-    }
+    },
+    "contexts": [
+        "Major Agreement",
+        "Department: Agribusiness and Food Industry Management"
+    ]
 }
 ```
 
@@ -445,6 +449,7 @@ contains `ArticulationItem` objects.
 |----------------|--------|--------------------------------------------------------------------------|
 | `sending_id`   | Number | The ID of the sending college (look up the name in `cc_registry.json`)   |
 | `articulation` | Object | The `SendingArticulation` object mapping out the required sending groups |
+| `contexts`     | Array  | List of where the articulation is sourced from                           |
 
 
 ## Sending Articulation
